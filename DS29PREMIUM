@@ -1,0 +1,635 @@
+-- ==========================================
+-- DS29 PETA CUSTOM GUI - V28 ⚡️DS29 PVP⚔️
+-- BY: Trần Duy | DISCORD: alo9090
+-- THÊM INTRO KHỞI ĐỘNG & HỆ THỐNG KEY
+-- ==========================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local StarterGui = game:GetService("StarterGui")
+local Stats = game:GetService("Stats")
+local Camera = workspace.CurrentCamera
+local LocalPlayer = Players.LocalPlayer
+
+local REQUIRED_KEY = "DS29ACE"
+local LOGO_ID = "rbxassetid://75686690976458"
+
+-- ==========================================
+-- 1. HỆ THỐNG MENU CHÍNH (ĐƯỢC GỌI KHI ĐÚNG KEY)
+-- ==========================================
+local function LoadMainMenu()
+    local Settings = {
+        ESP_Teammates = false,
+        ESP_Enemies = true,
+        ShowTracers = false, 
+        InfJump = false,
+        Noclip = false,
+        HitboxSize = 2, 
+        WalkSpeed = 16
+    }
+
+    local SpeedLevels = {16, 25, 50, 75, 100, 200, 500, 1000}
+    local SpeedIndex = 1
+    local HitboxLevels = {2, 10, 20, 30, 40, 50, 100, 200, 300}
+    local HitboxIndex = 1
+    local Themes = {"🌈 RGB Rainbow", "🔴 Huyết Sát", "🧊 Băng Giá", "🟢 Ma Trận", "💜 Dạ Quang"}
+    local ThemeIndex = 1
+    local ESP_Cache = {}
+    local TargetPlayer = nil
+    local TargetIndex = 0
+
+    for _, v in pairs(game:GetService("CoreGui"):GetChildren()) do
+        if v.Name == "DS29_PETA_GUI" or v.Name == "DS29_ESP_SYSTEM" then v:Destroy() end
+    end
+
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "DS29_PETA_GUI"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.Parent = game:GetService("CoreGui") or LocalPlayer:WaitForChild("PlayerGui")
+
+    local ESPScreen = Instance.new("ScreenGui")
+    ESPScreen.Name = "DS29_ESP_SYSTEM"
+    ESPScreen.IgnoreGuiInset = true 
+    ESPScreen.Parent = ScreenGui
+
+    local EnemyCounter = Instance.new("TextLabel", ESPScreen)
+    EnemyCounter.BackgroundTransparency = 1
+    EnemyCounter.Position = UDim2.new(0.5, -100, 0, 40)
+    EnemyCounter.Size = UDim2.new(0, 200, 0, 30)
+    EnemyCounter.Font = Enum.Font.GothamBlack
+    EnemyCounter.TextSize = 18
+    EnemyCounter.TextStrokeTransparency = 0 
+    EnemyCounter.Text = "👤 Player: 0"
+    EnemyCounter.Visible = true
+
+    local ToggleButton = Instance.new("ImageButton")
+    ToggleButton.Parent = ScreenGui
+    ToggleButton.Position = UDim2.new(0, 15, 0.35, 0)
+    ToggleButton.Size = UDim2.new(0, 50, 0, 50)
+    ToggleButton.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    ToggleButton.Image = LOGO_ID
+    ToggleButton.Active = true
+    ToggleButton.Draggable = true
+    Instance.new("UICorner", ToggleButton).CornerRadius = UDim.new(1, 0)
+    local IconStroke = Instance.new("UIStroke", ToggleButton)
+    IconStroke.Thickness = 2.5
+
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Parent = ScreenGui
+    MainFrame.Position = UDim2.new(0.08, 0, 0.15, 0)
+    MainFrame.Size = UDim2.new(0, 310, 0, 360) 
+    MainFrame.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
+    MainFrame.Active = true
+    MainFrame.Draggable = true
+    Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
+    local MainStroke = Instance.new("UIStroke", MainFrame)
+    MainStroke.Thickness = 2.5
+
+    local HeaderFrame = Instance.new("Frame", MainFrame)
+    HeaderFrame.BackgroundTransparency = 1
+    HeaderFrame.Position = UDim2.new(0, 10, 0, 10)
+    HeaderFrame.Size = UDim2.new(1, -20, 0, 70)
+
+    local Logo = Instance.new("ImageLabel", HeaderFrame)
+    Logo.Size = UDim2.new(0, 42, 0, 42)
+    Logo.Position = UDim2.new(0, 0, 0.5, -21)
+    Logo.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    Logo.Image = LOGO_ID
+    Instance.new("UICorner", Logo).CornerRadius = UDim.new(1, 0)
+    local LogoStroke = Instance.new("UIStroke", Logo)
+    LogoStroke.Thickness = 2
+
+    local Title = Instance.new("TextLabel", HeaderFrame)
+    Title.BackgroundTransparency = 1
+    Title.Position = UDim2.new(0, 50, 0, -2)
+    Title.Size = UDim2.new(0, 180, 0, 20)
+    Title.Font = Enum.Font.GothamBold
+    Title.Text = "⚡️DS29 PVP⚔️"
+    Title.TextSize = 16
+    Title.TextXAlignment = Enum.TextXAlignment.Left
+
+    local SubTitle = Instance.new("TextLabel", HeaderFrame)
+    SubTitle.BackgroundTransparency = 1
+    SubTitle.Position = UDim2.new(0, 50, 0, 18)
+    SubTitle.Size = UDim2.new(0, 180, 0, 14)
+    SubTitle.Font = Enum.Font.GothamMedium
+    SubTitle.Text = "BY: Trần Duy | DISCORD: alo9090"
+    SubTitle.TextColor3 = Color3.fromRGB(200, 255, 200)
+    SubTitle.TextSize = 9
+    SubTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+    local TimeLabel = Instance.new("TextLabel", HeaderFrame)
+    TimeLabel.BackgroundTransparency = 1
+    TimeLabel.Position = UDim2.new(0, 50, 0, 34)
+    TimeLabel.Size = UDim2.new(0, 180, 0, 14)
+    TimeLabel.Font = Enum.Font.Gotham
+    TimeLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TimeLabel.TextSize = 9
+    TimeLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+    local StatsLabel = Instance.new("TextLabel", HeaderFrame)
+    StatsLabel.BackgroundTransparency = 1
+    StatsLabel.Position = UDim2.new(0, 50, 0, 48)
+    StatsLabel.Size = UDim2.new(0, 180, 0, 14)
+    StatsLabel.Font = Enum.Font.GothamBold
+    StatsLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+    StatsLabel.TextSize = 9
+    StatsLabel.TextXAlignment = Enum.TextXAlignment.Left
+    StatsLabel.Text = "🟢 FPS: -- | 🟢 Ping: -- ms"
+
+    local MinimizeBtn = Instance.new("TextButton", MainFrame)
+    MinimizeBtn.Size = UDim2.new(0, 24, 0, 24)
+    MinimizeBtn.Position = UDim2.new(1, -34, 0, 12)
+    MinimizeBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    MinimizeBtn.Text = "-"
+    MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    MinimizeBtn.Font = Enum.Font.GothamBold
+    Instance.new("UICorner", MinimizeBtn).CornerRadius = UDim.new(0, 6)
+
+    MinimizeBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false ToggleButton.Visible = true end)
+    ToggleButton.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
+
+    local Line = Instance.new("Frame", MainFrame)
+    Line.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    Line.BorderSizePixel = 0
+    Line.Position = UDim2.new(0, 10, 0, 80)
+    Line.Size = UDim2.new(1, -20, 0, 1)
+
+    local ButtonContainer = Instance.new("ScrollingFrame", MainFrame)
+    ButtonContainer.BackgroundTransparency = 1
+    ButtonContainer.Position = UDim2.new(0, 10, 0, 88)
+    ButtonContainer.Size = UDim2.new(1, -20, 1, -98)
+    ButtonContainer.ScrollBarThickness = 6 
+    ButtonContainer.ScrollBarImageColor3 = Color3.fromRGB(220, 220, 220) 
+    ButtonContainer.CanvasSize = UDim2.new(0, 0, 0, 0)
+    ButtonContainer.AutomaticCanvasSize = Enum.AutomaticSize.None 
+
+    local UIList = Instance.new("UIListLayout", ButtonContainer)
+    UIList.Padding = UDim.new(0, 8)
+    UIList.SortOrder = Enum.SortOrder.LayoutOrder
+
+    UIList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        ButtonContainer.CanvasSize = UDim2.new(0, 0, 0, UIList.AbsoluteContentSize.Y + 15)
+    end)
+
+    local function CreateButton(text, defaultState, onClick, isCycle)
+        local state = defaultState
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(1, -12, 0, 44) 
+        btn.Font = Enum.Font.GothamBold
+        btn.Text = text
+        btn.TextSize = 13
+        btn.Parent = ButtonContainer
+        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+        
+        local function updateColor()
+            if isCycle then
+                btn.BackgroundColor3 = Color3.fromRGB(72, 150, 255)
+                btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            elseif state then
+                btn.BackgroundColor3 = Color3.fromRGB(72, 230, 115)
+                btn.TextColor3 = Color3.fromRGB(10, 30, 10)
+            else
+                btn.BackgroundColor3 = Color3.fromRGB(255, 75, 75)
+                btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            end
+        end
+        updateColor()
+        
+        btn.MouseButton1Click:Connect(function()
+            if not isCycle then state = not state end
+            updateColor()
+            if onClick then onClick(state, btn) end
+        end)
+        return btn
+    end
+
+    local fpsFrames = 0
+    local fpsLastTick = tick()
+
+    RunService.RenderStepped:Connect(function()
+        local date = os.date("!*t", os.time() + 7 * 3600)
+        TimeLabel.Text = string.format("🇻🇳 Giờ VN: %02d:%02d:%02d", date.hour, date.min, date.sec)
+        
+        fpsFrames = fpsFrames + 1
+        if tick() - fpsLastTick >= 1 then
+            local pingVal = 0
+            pcall(function() pingVal = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue()) end)
+            
+            local fpsIcon = fpsFrames >= 45 and "🟢" or (fpsFrames >= 25 and "🟡" or "🔴")
+            local pingIcon = pingVal <= 100 and "🟢" or (pingVal <= 250 and "🟡" or "🔴")
+
+            StatsLabel.Text = string.format("%s FPS: %d | %s Ping: %d ms", fpsIcon, fpsFrames, pingIcon, pingVal)
+            fpsFrames = 0
+            fpsLastTick = tick()
+        end
+
+        local themeColor
+        if ThemeIndex == 1 then
+            themeColor = Color3.fromHSV(tick() % 4 / 4, 1, 1)
+        elseif ThemeIndex == 2 then themeColor = Color3.fromRGB(255, 30, 30)
+        elseif ThemeIndex == 3 then themeColor = Color3.fromRGB(50, 200, 255)
+        elseif ThemeIndex == 4 then themeColor = Color3.fromRGB(50, 255, 50)
+        elseif ThemeIndex == 5 then themeColor = Color3.fromRGB(200, 50, 255)
+        end
+        
+        MainStroke.Color = themeColor
+        IconStroke.Color = themeColor
+        LogoStroke.Color = themeColor
+        Title.TextColor3 = themeColor
+        EnemyCounter.TextColor3 = themeColor
+
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer then
+                local char = player.Character
+                local root = char and char:FindFirstChild("HumanoidRootPart")
+                local isTeammate = (player.Team == LocalPlayer.Team)
+                if root then
+                    if not isTeammate and Settings.HitboxSize > 2 then
+                        root.Size = Vector3.new(Settings.HitboxSize, Settings.HitboxSize, Settings.HitboxSize)
+                        root.Transparency = 0.65
+                        root.BrickColor = BrickColor.new("Bright red")
+                        root.Material = Enum.Material.Neon
+                        root.CanCollide = false
+                    else
+                        root.Size = Vector3.new(2, 2, 1)
+                        root.Transparency = 1
+                    end
+                end
+            end
+        end
+    end)
+
+    RunService.Stepped:Connect(function()
+        if not LocalPlayer.Character then return end
+        if Settings.WalkSpeed > 16 then
+            local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if hum then hum.WalkSpeed = Settings.WalkSpeed end
+        end
+        if Settings.Noclip then
+            for _, part in pairs(LocalPlayer.Character:GetDescendants()) do
+                if part:IsA("BasePart") and part.CanCollide then
+                    part.CanCollide = false
+                end
+            end
+        end
+    end)
+
+    UserInputService.JumpRequest:Connect(function()
+        if Settings.InfJump and LocalPlayer.Character then
+            local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+        end
+    end)
+
+    local function CreateESP(player)
+        local esp = {}
+        esp.Tracer = Instance.new("Frame", ESPScreen)
+        esp.Tracer.AnchorPoint = Vector2.new(0.5, 0.5)
+        esp.Tracer.BorderSizePixel = 0
+        esp.Tracer.Visible = false
+        esp.Box = Instance.new("Frame", ESPScreen)
+        esp.Box.BackgroundTransparency = 1
+        esp.Box.Visible = false
+        esp.BoxStroke = Instance.new("UIStroke", esp.Box)
+        esp.BoxStroke.Thickness = 1.5
+        esp.HealthBG = Instance.new("Frame", ESPScreen)
+        esp.HealthBG.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+        esp.HealthBG.BorderSizePixel = 0
+        esp.HealthBG.Visible = false
+        esp.HealthFill = Instance.new("Frame", esp.HealthBG)
+        esp.HealthFill.BorderSizePixel = 0
+        esp.InfoText = Instance.new("TextLabel", ESPScreen)
+        esp.InfoText.BackgroundTransparency = 1
+        esp.InfoText.Font = Enum.Font.GothamBold
+        esp.InfoText.TextSize = 12
+        esp.InfoText.TextStrokeTransparency = 0
+        esp.InfoText.Visible = false
+        return esp
+    end
+
+    local function DrawTracer(frame, p1, p2)
+        local center = (p1 + p2) / 2
+        local vec = p2 - p1
+        frame.Position = UDim2.new(0, center.X, 0, center.Y)
+        frame.Size = UDim2.new(0, vec.Magnitude, 0, 1.5)
+        frame.Rotation = math.deg(math.atan2(vec.Y, vec.X))
+    end
+
+    RunService.RenderStepped:Connect(function()
+        local visibleEnemies = 0
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer then
+                if not ESP_Cache[player] then ESP_Cache[player] = CreateESP(player) end
+                local esp = ESP_Cache[player]
+                local char = player.Character
+                local hum = char and char:FindFirstChild("Humanoid")
+                local root = char and char:FindFirstChild("HumanoidRootPart")
+                local head = char and char:FindFirstChild("Head")
+                local isTeammate = (player.Team == LocalPlayer.Team)
+                local shouldShow = (isTeammate and Settings.ESP_Teammates) or (not isTeammate and Settings.ESP_Enemies)
+                
+                if char and hum and root and head and hum.Health > 0 and shouldShow then
+                    local rootPos, onScreen = Camera:WorldToViewportPoint(root.Position)
+                    local headPos = Camera:WorldToViewportPoint(head.Position + Vector3.new(0, 1, 0))
+                    local legPos = Camera:WorldToViewportPoint(root.Position - Vector3.new(0, 3.5, 0))
+                    
+                    if onScreen then
+                        if not isTeammate then visibleEnemies = visibleEnemies + 1 end
+                        local color = isTeammate and Color3.fromRGB(50, 255, 50) or Color3.fromRGB(255, 50, 50)
+                        local height = math.abs(headPos.Y - legPos.Y)
+                        local width = height * 0.55
+                        local boxX = rootPos.X - width/2
+                        local boxY = headPos.Y
+                        
+                        if Settings.ShowTracers then
+                            local screenTop = Vector2.new(Camera.ViewportSize.X / 2, 0)
+                            DrawTracer(esp.Tracer, screenTop, Vector2.new(rootPos.X, boxY))
+                            esp.Tracer.BackgroundColor3 = color
+                            esp.Tracer.Visible = true
+                        else
+                            esp.Tracer.Visible = false
+                        end
+                        
+                        esp.Box.Position = UDim2.new(0, boxX, 0, boxY)
+                        esp.Box.Size = UDim2.new(0, width, 0, height)
+                        esp.BoxStroke.Color = color
+                        esp.Box.Visible = true
+                        
+                        local maxHp = math.max(hum.MaxHealth, 1)
+                        local hpRatio = math.clamp(hum.Health / maxHp, 0, 1)
+                        esp.HealthBG.Position = UDim2.new(0, boxX - 7, 0, boxY)
+                        esp.HealthBG.Size = UDim2.new(0, 3, 0, height)
+                        esp.HealthFill.Size = UDim2.new(1, 0, hpRatio, 0)
+                        esp.HealthFill.Position = UDim2.new(0, 0, 1 - hpRatio, 0)
+                        esp.HealthFill.BackgroundColor3 = Color3.fromRGB(255 - (hpRatio*255), hpRatio*255, 0)
+                        esp.HealthBG.Visible = true
+                        
+                        local dist = math.floor((Camera.CFrame.Position - root.Position).Magnitude)
+                        esp.InfoText.Position = UDim2.new(0, boxX, 0, boxY - 18)
+                        esp.InfoText.Size = UDim2.new(0, width, 0, 15)
+                        esp.InfoText.Text = player.Name .. " [" .. dist .. "m]"
+                        esp.InfoText.TextColor3 = color
+                        esp.InfoText.Visible = true
+                    else
+                        esp.Box.Visible = false
+                        esp.Tracer.Visible = false
+                        esp.HealthBG.Visible = false
+                        esp.InfoText.Visible = false
+                    end
+                else
+                    esp.Box.Visible = false
+                    esp.Tracer.Visible = false
+                    esp.HealthBG.Visible = false
+                    esp.InfoText.Visible = false
+                end
+            end
+        end
+        EnemyCounter.Text = "👤 Player: " .. visibleEnemies
+        EnemyCounter.Visible = Settings.ESP_Enemies
+    end)
+
+    Players.PlayerRemoving:Connect(function(player)
+        if ESP_Cache[player] then
+            for _, obj in pairs(ESP_Cache[player]) do obj:Destroy() end
+            ESP_Cache[player] = nil
+        end
+        if TargetPlayer == player then TargetPlayer = nil end
+    end)
+
+    local function GetNextTarget()
+        local validPlayers = {}
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and (not Settings.ESP_Teammates and p.Team ~= LocalPlayer.Team or true) then
+                table.insert(validPlayers, p)
+            end
+        end
+        if #validPlayers == 0 then return nil end
+        TargetIndex = TargetIndex + 1
+        if TargetIndex > #validPlayers then TargetIndex = 1 end
+        return validPlayers[TargetIndex]
+    end
+
+    CreateButton("🎨 Theme: 🌈 RGB Rainbow", false, function(state, btn)
+        ThemeIndex = ThemeIndex + 1
+        if ThemeIndex > #Themes then ThemeIndex = 1 end
+        btn.Text = "🎨 Theme: " .. Themes[ThemeIndex]
+    end, true)
+
+    CreateButton("🟩 ESP Đồng Đội", false, function(state) Settings.ESP_Teammates = state end)
+    CreateButton("🟥 ESP Kẻ Địch", true, function(state) Settings.ESP_Enemies = state end)
+    CreateButton("🎯 Bật/Tắt Line (Đường Kẻ)", false, function(state) Settings.ShowTracers = state end)
+
+    CreateButton("⚡️ Tốc Độ: 16 (Mặc định)", false, function(state, btn)
+        SpeedIndex = SpeedIndex + 1
+        if SpeedIndex > #SpeedLevels then SpeedIndex = 1 end
+        Settings.WalkSpeed = SpeedLevels[SpeedIndex]
+        if Settings.WalkSpeed == 16 then btn.Text = "⚡️ Tốc Độ: 16 (Mặc định)"
+        else btn.Text = "⚡️ Tốc Độ (Đang Hack): " .. Settings.WalkSpeed end
+    end, true)
+
+    CreateButton("🦅 Infinite Jump (Bay nhảy)", false, function(state) Settings.InfJump = state end)
+    CreateButton("👻 Noclip (Xuyên tường)", false, function(state) Settings.Noclip = state end)
+
+    CreateButton("🔲 Hitbox: Mặc định", false, function(state, btn)
+        HitboxIndex = HitboxIndex + 1
+        if HitboxIndex > #HitboxLevels then HitboxIndex = 1 end
+        Settings.HitboxSize = HitboxLevels[HitboxIndex]
+        if Settings.HitboxSize == 2 then btn.Text = "🔲 Hitbox: Mặc định"
+        else btn.Text = "🔲 Hitbox Size: " .. Settings.HitboxSize end
+    end, true)
+
+    local TargetBtn = CreateButton("🎯 Mục tiêu: Chưa chọn", false, function(state, btn)
+        TargetPlayer = GetNextTarget()
+        if TargetPlayer then btn.Text = "🎯 Mục tiêu: " .. TargetPlayer.Name
+        else btn.Text = "🎯 Mục tiêu: Trống" end
+    end, true)
+
+    CreateButton("⚡ Dịch chuyển ra sau lưng", false, function(state, btn)
+        if TargetPlayer and TargetPlayer.Character and TargetPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                local targetRoot = TargetPlayer.Character.HumanoidRootPart
+                local myRoot = LocalPlayer.Character.HumanoidRootPart
+                myRoot.CFrame = targetRoot.CFrame * CFrame.new(0, 0, 4)
+            end
+        end
+    end, true)
+
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = "⚡️DS29 PVP⚔️",
+            Text = "Kích hoạt Menu thành công! Sẵn sàng hủy diệt server 😈",
+            Icon = LOGO_ID,
+            Duration = 6
+        })
+    end)
+end
+
+-- ==========================================
+-- 2. HỆ THỐNG KIỂM TRA KEY 
+-- ==========================================
+local function LoadKeySystem()
+    for _, v in pairs(game:GetService("CoreGui"):GetChildren()) do
+        if v.Name == "DS29_KEY_SYSTEM" then v:Destroy() end
+    end
+
+    local KeyGui = Instance.new("ScreenGui")
+    KeyGui.Name = "DS29_KEY_SYSTEM"
+    KeyGui.ResetOnSpawn = false
+    KeyGui.Parent = game:GetService("CoreGui") or LocalPlayer:WaitForChild("PlayerGui")
+
+    local KeyFrame = Instance.new("Frame")
+    KeyFrame.Size = UDim2.new(0, 320, 0, 200)
+    KeyFrame.Position = UDim2.new(0.5, -160, 0.5, -100)
+    KeyFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    KeyFrame.Active = true
+    KeyFrame.Draggable = true
+    KeyFrame.Parent = KeyGui
+    Instance.new("UICorner", KeyFrame).CornerRadius = UDim.new(0, 10)
+
+    local KeyStroke = Instance.new("UIStroke", KeyFrame)
+    KeyStroke.Thickness = 2.5
+    KeyStroke.Color = Color3.fromRGB(50, 150, 255)
+
+    local Title = Instance.new("TextLabel", KeyFrame)
+    Title.Size = UDim2.new(1, 0, 0, 40)
+    Title.Position = UDim2.new(0, 0, 0, 10)
+    Title.BackgroundTransparency = 1
+    Title.Font = Enum.Font.GothamBlack
+    Title.Text = "⚡️DS29 KEY SYSTEM"
+    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Title.TextSize = 18
+
+    local SubTitle = Instance.new("TextLabel", KeyFrame)
+    SubTitle.Size = UDim2.new(1, 0, 0, 20)
+    SubTitle.Position = UDim2.new(0, 0, 0, 40)
+    SubTitle.BackgroundTransparency = 1
+    SubTitle.Font = Enum.Font.Gotham
+    SubTitle.Text = "Vui lòng nhập key để tiếp tục"
+    SubTitle.TextColor3 = Color3.fromRGB(180, 180, 180)
+    SubTitle.TextSize = 12
+
+    local TextBox = Instance.new("TextBox", KeyFrame)
+    TextBox.Size = UDim2.new(0, 260, 0, 45)
+    TextBox.Position = UDim2.new(0.5, -130, 0, 75)
+    TextBox.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    TextBox.Font = Enum.Font.GothamMedium
+    TextBox.Text = ""
+    TextBox.PlaceholderText = "Nhập Key vào đây..."
+    TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TextBox.TextSize = 14
+    Instance.new("UICorner", TextBox).CornerRadius = UDim.new(0, 6)
+    Instance.new("UIStroke", TextBox).Color = Color3.fromRGB(60, 60, 60)
+
+    local StatusLabel = Instance.new("TextLabel", KeyFrame)
+    StatusLabel.Size = UDim2.new(1, 0, 0, 20)
+    StatusLabel.Position = UDim2.new(0, 0, 0, 125)
+    StatusLabel.BackgroundTransparency = 1
+    StatusLabel.Font = Enum.Font.GothamBold
+    StatusLabel.Text = ""
+    StatusLabel.TextSize = 12
+
+    local VerifyBtn = Instance.new("TextButton", KeyFrame)
+    VerifyBtn.Size = UDim2.new(0, 260, 0, 40)
+    VerifyBtn.Position = UDim2.new(0.5, -130, 0, 145)
+    VerifyBtn.BackgroundColor3 = Color3.fromRGB(72, 150, 255)
+    VerifyBtn.Font = Enum.Font.GothamBold
+    VerifyBtn.Text = "XÁC NHẬN KEY"
+    VerifyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    VerifyBtn.TextSize = 14
+    Instance.new("UICorner", VerifyBtn).CornerRadius = UDim.new(0, 6)
+
+    RunService.RenderStepped:Connect(function()
+        if KeyGui and KeyGui.Parent then
+            local hue = tick() % 4 / 4
+            KeyStroke.Color = Color3.fromHSV(hue, 1, 1)
+        end
+    end)
+
+    VerifyBtn.MouseButton1Click:Connect(function()
+        local inputKey = TextBox.Text
+        if inputKey == REQUIRED_KEY then
+            VerifyBtn.Text = "ĐANG TẢI MENU..."
+            VerifyBtn.BackgroundColor3 = Color3.fromRGB(72, 230, 115)
+            StatusLabel.Text = "✅ Key Hợp Lệ! Chào mừng trở lại."
+            StatusLabel.TextColor3 = Color3.fromRGB(72, 230, 115)
+            
+            task.wait(0.8) 
+            KeyGui:Destroy()
+            LoadMainMenu() 
+        else
+            TextBox.Text = ""
+            StatusLabel.Text = "❌ Sai Key! Vui lòng thử lại."
+            StatusLabel.TextColor3 = Color3.fromRGB(255, 75, 75)
+            
+            VerifyBtn.BackgroundColor3 = Color3.fromRGB(255, 75, 75)
+            task.wait(0.5)
+            VerifyBtn.BackgroundColor3 = Color3.fromRGB(72, 150, 255)
+        end
+    end)
+end
+
+-- ==========================================
+-- 3. HỆ THỐNG INTRO (XUẤT HIỆN ĐẦU TIÊN)
+-- ==========================================
+local function LoadIntro()
+    for _, v in pairs(game:GetService("CoreGui"):GetChildren()) do
+        if v.Name == "DS29_INTRO_SYSTEM" then v:Destroy() end
+    end
+
+    local IntroGui = Instance.new("ScreenGui")
+    IntroGui.Name = "DS29_INTRO_SYSTEM"
+    IntroGui.ResetOnSpawn = false
+    IntroGui.Parent = game:GetService("CoreGui") or LocalPlayer:WaitForChild("PlayerGui")
+
+    local IntroFrame = Instance.new("Frame", IntroGui)
+    IntroFrame.Size = UDim2.new(0, 200, 0, 150)
+    IntroFrame.Position = UDim2.new(0.5, -100, 0.5, -75)
+    IntroFrame.BackgroundTransparency = 1 
+
+    local IntroLogo = Instance.new("ImageLabel", IntroFrame)
+    IntroLogo.Size = UDim2.new(0, 100, 0, 100)
+    IntroLogo.Position = UDim2.new(0.5, -50, 0, 0)
+    IntroLogo.BackgroundTransparency = 1
+    IntroLogo.Image = LOGO_ID
+    Instance.new("UICorner", IntroLogo).CornerRadius = UDim.new(1, 0)
+    local LogoStroke = Instance.new("UIStroke", IntroLogo)
+    LogoStroke.Thickness = 3
+    LogoStroke.Color = Color3.fromRGB(72, 150, 255)
+
+    local LoadingText = Instance.new("TextLabel", IntroFrame)
+    LoadingText.Size = UDim2.new(1, 0, 0, 40)
+    LoadingText.Position = UDim2.new(0, 0, 0, 110)
+    LoadingText.BackgroundTransparency = 1
+    LoadingText.Font = Enum.Font.GothamBold
+    LoadingText.Text = "Chờ Tí Nhé 🟢"
+    LoadingText.TextColor3 = Color3.fromRGB(255, 255, 255)
+    LoadingText.TextSize = 20
+
+    -- Hiệu ứng nhấp nháy chữ và đổi màu viền logo trong lúc chờ
+    local connection
+    connection = RunService.RenderStepped:Connect(function()
+        if not IntroGui.Parent then
+            connection:Disconnect()
+            return
+        end
+        local hue = tick() % 4 / 4
+        LogoStroke.Color = Color3.fromHSV(hue, 1, 1)
+        
+        -- Làm chữ nhấp nháy mờ mờ
+        LoadingText.TextTransparency = 0.3 + 0.7 * math.abs(math.sin(tick() * 3))
+    end)
+
+    -- Đợi chính xác 5 giây
+    task.wait(5)
+    
+    -- Hủy Intro và mở Key System
+    IntroGui:Destroy()
+    LoadKeySystem()
+end
+
+-- ==========================================
+-- BẮT ĐẦU CHẠY SCRIPT
+-- ==========================================
+LoadIntro()
